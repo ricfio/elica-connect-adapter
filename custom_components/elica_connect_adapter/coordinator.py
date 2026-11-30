@@ -246,6 +246,14 @@ class ElicaConnectCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             device.uid,
                             device.dataModel,
                         )
+                    elif "connected" in data[0]:
+                        # Connection state notifications are handled by
+                        # update_from_mqtt; no dataModel expected.
+                        _LOGGER.debug(
+                            "Connection state MQTT message for device %s: %s",
+                            device.uid,
+                            data[0],
+                        )
                     else:
                         _LOGGER.warning(
                             "No dataModel found in MQTT message for device %s. Message: %s",
