@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.8] - 2026-11-30
+
+### Fixed
+
+- Wrong warning 'No dataModel found in MQTT message for device' on MQTT connection state changes.
+
+### Changed
+
+- Pass Device directly to controller commands
+- Update checkout action to Node.js 24
+
+### Added
+
+- Log REST API error responses
+
 ## [0.2.7] - 2026-11-18
 
 ### Fixed
