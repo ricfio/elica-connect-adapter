@@ -7,8 +7,9 @@
 
 ## Resilienza e Gestione Errori
 
-- [ ] Ottimizzare riconnessione e backoff esponenziale in MQTT (`mqtt_client_aiomqtt.py`)
-- [ ] Gestire granularmente le eccezioni in Config Flow e Coordinator (`ConfigEntryNotReady`, `InvalidAuth`, ecc.)
+- [x] Applicare backoff esponenziale alla riconnessione MQTT (`mqtt_client_aiomqtt.py`)
+- [x] Mappare gli errori di autenticazione e connessione nel Config Flow
+- [ ] Gestire granularmente le eccezioni del Coordinator (`ConfigEntryNotReady`, `InvalidAuth`, ecc.)
 
 ## Testing e CI/CD
 

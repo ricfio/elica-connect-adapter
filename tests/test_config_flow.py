@@ -3,11 +3,17 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from aiohttp import ClientConnectionError, ClientResponseError
 from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
+from custom_components.elica_connect_adapter.config_flow import (
+    CannotConnect,
+    InvalidAuth,
+    validate_input,
+)
 from custom_components.elica_connect_adapter.const import DOMAIN
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
@@ -159,3 +165,44 @@ async def test_form_cannot_connect(
         "account_id": "test_account_id",
     }
     assert len(mock_setup_entry.mock_calls) == 1
+
+
+async def test_validate_input_maps_device_lookup_failure_to_cannot_connect(
+    hass: HomeAssistant,
+) -> None:
+    """Network failures during device discovery are shown as cannot-connect."""
+    controller = MagicMock()
+    controller.login = AsyncMock()
+    controller.is_logged_in = AsyncMock(return_value=True)
+    controller.get_account = AsyncMock(return_value={"id": "test_account_id"})
+    controller.get_devices = AsyncMock(side_effect=ClientConnectionError("offline"))
+
+    with (
+        patch(
+            "custom_components.elica_connect_adapter.config_flow.create_controller",
+            return_value=controller,
+        ),
+        pytest.raises(CannotConnect),
+    ):
+        await validate_input(hass, {CONF_USERNAME: "user", CONF_PASSWORD: "password"})
+
+
+async def test_validate_input_maps_expired_auth_to_invalid_auth(
+    hass: HomeAssistant,
+) -> None:
+    """An unauthorized account lookup requests credential correction."""
+    controller = MagicMock()
+    controller.login = AsyncMock()
+    controller.is_logged_in = AsyncMock(return_value=True)
+    controller.get_account = AsyncMock(
+        side_effect=ClientResponseError(None, (), status=401)
+    )
+
+    with (
+        patch(
+            "custom_components.elica_connect_adapter.config_flow.create_controller",
+            return_value=controller,
+        ),
+        pytest.raises(InvalidAuth),
+    ):
+        await validate_input(hass, {CONF_USERNAME: "user", CONF_PASSWORD: "password"})

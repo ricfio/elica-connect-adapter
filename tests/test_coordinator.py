@@ -17,6 +17,7 @@ from .conftest import DEVICE_ID, create_mock_device
 async def test_mqtt_payload_is_not_logged_or_retained(hass, caplog):
     """MQTT diagnostics omit raw message contents."""
     device = create_mock_device(id=DEVICE_ID)
+    device.cuid = "private-cuid-sentinel"
     coordinator = ElicaConnectCoordinator(
         hass, MagicMock(), MockConfigEntry(domain=DOMAIN)
     )
@@ -32,6 +33,8 @@ async def test_mqtt_payload_is_not_logged_or_retained(hass, caplog):
         await coordinator._async_update_from_mqtt(f"elica/{device.cuid}/state", payload)
 
     assert "mqtt-payload-sentinel" not in caplog.text
+    assert "private-cuid-sentinel" not in caplog.text
+    assert device.uid not in caplog.text
     assert "last_message_payload" not in coordinator.data["mqtt_stats"]
 
 

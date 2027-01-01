@@ -82,10 +82,7 @@ class ElicaConnectCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # Start MQTT listener if not started
             if self._mqtt_updates and not self._mqtt_started:
                 self._mqtt_started = True
-
-                # Log which device CUIDs we will listen for (if available)
-                cuids = [getattr(d, "cuid", None) for d in devices]
-                _LOGGER.debug("Starting MQTT listener for cuids: %s", cuids)
+                _LOGGER.debug("Starting MQTT listener for %s devices", len(devices))
 
                 async def _mqtt_logging_wrapper(
                     topic: str, payload: str, retain: bool = False
@@ -95,25 +92,22 @@ class ElicaConnectCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     try:
                         if self._mqtt_debug:
                             _LOGGER.info(
-                                "MQTT message received [retained=%s, stats: %s]: %s",
+                                "MQTT message received [retained=%s]",
                                 retain,
-                                "present" if "mqtt_stats" in self.data else "missing",
-                                topic,
                             )
                         else:
                             _LOGGER.debug(
-                                "MQTT message received [retained=%s, stats: %s]: %s",
+                                "MQTT message received [retained=%s]",
                                 retain,
-                                "present" if "mqtt_stats" in self.data else "missing",
-                                topic,
                             )
                         # Delegate to coordinator handler
                         await self._async_update_from_mqtt(
                             topic, payload, retain=retain
                         )
-                    except Exception:
-                        _LOGGER.exception(
-                            "Error while processing MQTT message for topic %s", topic
+                    except Exception as err:
+                        _LOGGER.error(
+                            "Error processing MQTT update (%s)",
+                            type(err).__name__,
                         )
 
                 await self.controller.listen(
@@ -212,30 +206,21 @@ class ElicaConnectCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         dataModel = data[0]["dataModel"]
                         # Store raw dataModel values on device
                         if not hasattr(device, "dataModel"):
-                            _LOGGER.info(
-                                "Initializing dataModel for device %s", device.uid
-                            )
+                            _LOGGER.info("Initializing dataModel for device")
                             device.dataModel = {}
 
                         # Update with new values
                         device.dataModel.update(normalize_data_model(dataModel))
                         _LOGGER.debug(
-                            "Updated device %s dataModel with %s capabilities",
-                            device.uid,
+                            "Updated MQTT dataModel with %s capabilities",
                             len(dataModel),
                         )
                     elif "connected" in data[0]:
                         # Connection state notifications are handled by
                         # update_from_mqtt; no dataModel expected.
-                        _LOGGER.debug(
-                            "Connection state MQTT message for device %s",
-                            device.uid,
-                        )
+                        _LOGGER.debug("Connection state MQTT message received")
                     else:
-                        _LOGGER.warning(
-                            "No dataModel found in MQTT message for device %s",
-                            device.uid,
-                        )
+                        _LOGGER.warning("No dataModel found in MQTT message")
 
                 # Call original update method
                 device.update_from_mqtt(payload)
@@ -246,7 +231,7 @@ class ElicaConnectCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 }
                 self.async_set_updated_data(self.data)
             else:
-                _LOGGER.warning("No matching device found for CUID: %s", cuid)
+                _LOGGER.warning("No matching device found for MQTT update")
                 self.data = {
                     **self.data,
                     "mqtt_stats": mqtt_stats,
@@ -254,8 +239,7 @@ class ElicaConnectCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.async_set_updated_data(self.data)
         except Exception as err:
             _LOGGER.error(
-                "Error processing MQTT message for device %s (%s)",
-                cuid,
+                "Error processing MQTT message (%s)",
                 type(err).__name__,
             )
             self.data = {

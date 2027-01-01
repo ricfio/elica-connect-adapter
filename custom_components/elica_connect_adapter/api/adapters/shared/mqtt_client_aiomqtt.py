@@ -114,8 +114,10 @@ class MqttClientAiomqtt(MqttClientInterface):
                             # Revert: change qos=1 to qos=0 if QoS 1 causes message duplication or broker queues.
                             await client.subscribe(topic, qos=1)
                         _LOGGER.info(
-                            f"Connected to {self.hostname}:{self.port}, "  # noqa: G004
-                            f"subscribed to topics: {self._topics}"
+                            "Connected to %s:%s and subscribed to %s topics",
+                            self.hostname,
+                            self.port,
+                            len(self._topics),
                         )
                         if self._on_connection:
                             res = self._on_connection(True)
@@ -134,11 +136,11 @@ class MqttClientAiomqtt(MqttClientInterface):
                     _LOGGER.debug("MQTT message loop cancelled")
                     raise
 
-                except TimeoutError as err:
+                except TimeoutError:
                     if not self._running:
                         break
                     _LOGGER.warning(
-                        f"Timeout {err}, reconnecting in {reconnect_delay}s"
+                        "MQTT timeout; reconnecting in %s seconds", reconnect_delay
                     )
                     if self._on_connection:
                         res = self._on_connection(False)
@@ -151,7 +153,9 @@ class MqttClientAiomqtt(MqttClientInterface):
                     if not self._running:
                         break
                     _LOGGER.warning(
-                        f"MQTT error: {err}, reconnecting in {reconnect_delay}s"
+                        "MQTT error (%s); reconnecting in %s seconds",
+                        type(err).__name__,
+                        reconnect_delay,
                     )
                     if self._on_connection:
                         res = self._on_connection(False)
@@ -161,13 +165,15 @@ class MqttClientAiomqtt(MqttClientInterface):
                     reconnect_delay = min(reconnect_delay * 2, max_reconnect)
 
                 except Exception as err:
-                    _LOGGER.error(f"Unexpected error in MQTT loop: {err}")
+                    _LOGGER.error(
+                        "Unexpected error in MQTT loop (%s)", type(err).__name__
+                    )
                     if self._on_connection:
                         res = self._on_connection(False)
                         if asyncio.iscoroutine(res):
                             await res
                     await asyncio.sleep(reconnect_delay)
-                    reconnect_delay = 5
+                    reconnect_delay = min(reconnect_delay * 2, max_reconnect)
         finally:
             if self._on_connection:
                 try:

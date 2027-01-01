@@ -277,13 +277,13 @@ class Device:
         try:
             raw = json.loads(payload)
         except json.JSONDecodeError:
-            _LOGGER.warning("Invalid MQTT payload for device %s", self.uid)
+            _LOGGER.warning("Invalid MQTT payload received")
             return
 
         try:
             data = raw[0]
         except (KeyError, IndexError, TypeError):
-            _LOGGER.warning("Unexpected MQTT payload structure for device %s", self.uid)
+            _LOGGER.warning("Unexpected MQTT payload structure")
             return
 
         self._parse_mqtt_payload(data)
@@ -297,14 +297,12 @@ class Device:
             self._update_capabilities_state(data["dataModel"])
             return
 
-        _LOGGER.debug("Device %s ignored unknown MQTT payload", self.uid)
+        _LOGGER.debug("Ignoring unknown MQTT payload structure")
 
     def _update_connection_state(self, connected: bool) -> None:
         if self.state.connected != connected:
             self.state.connected = connected
-            _LOGGER.debug(
-                "Device %s updated connection state: %s", self.uid, self.state.connected
-            )
+            _LOGGER.debug("Device connection state changed: %s", self.state.connected)
 
     def _update_capabilities_state(self, dataModel: dict) -> None:
         dataModel = normalize_data_model(dataModel)
@@ -341,7 +339,8 @@ class Device:
                     state_changed = True
             except (ValueError, TypeError):
                 _LOGGER.warning(
-                    "Invalid fan mode value: %s", dataModel[Capability.FAN_MODE]
+                    "Invalid fan mode capability value type: %s",
+                    type(dataModel[Capability.FAN_MODE]).__name__,
                 )
 
         if Capability.FAN_SPEED in dataModel:
@@ -393,7 +392,6 @@ class Device:
 
         if state_changed:
             _LOGGER.debug(
-                "Device %s updated from MQTT with %s capabilities",
-                self.uid,
+                "MQTT update changed %s capabilities",
                 len(dataModel),
             )

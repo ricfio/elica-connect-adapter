@@ -61,6 +61,10 @@ stored by Home Assistant in the config entry.
 - Ensure the Home Assistant host can reach the Elica API and MQTT endpoint.
 - Enable the integration debug option only while troubleshooting; avoid sharing
   logs containing account or device information.
+- For support, download diagnostics from the integration page under
+  **Settings → Devices & services**. The report includes device state and
+  capability values but excludes account credentials, device identifiers, and
+  raw MQTT payloads; review it before sharing.
 
 ## Supported devices and features
 

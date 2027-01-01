@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
+from aiohttp import ClientError, ClientResponseError
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -17,6 +18,7 @@ from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 
+from .api.core.auth.auth_provider_base import AuthProviderAuthenticationError
 from .api.core.controller import ApiAuthenticationError, ApiConnectionError
 from .api.domain import MANUFACTURER
 from .const import DOMAIN
@@ -45,26 +47,31 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
         data[CONF_PASSWORD],
     )
 
-    # Perform login using username/password from user input
     try:
         await controller.login()
-    except ApiConnectionError as exc:
-        _LOGGER.debug("Error while logging in: %s", exc)
-        raise CannotConnect from exc
     except ApiAuthenticationError as exc:
         raise InvalidAuth from exc
+    except ApiConnectionError as exc:
+        raise CannotConnect from exc
     except Exception as exc:
-        _LOGGER.debug("Unexpected error while logging in: %s", exc)
+        _LOGGER.debug("Unexpected error while logging in (%s)", type(exc).__name__)
         raise CannotConnect from exc
 
-    # Raise an error if authentication fails
     if not await controller.is_logged_in():
         raise InvalidAuth
 
-    account = await controller.get_account()
+    try:
+        account = await controller.get_account()
+        devices_entries = await controller.get_devices()
+    except (ApiAuthenticationError, AuthProviderAuthenticationError) as exc:
+        raise InvalidAuth from exc
+    except ClientResponseError as exc:
+        if exc.status in (400, 401, 403):
+            raise InvalidAuth from exc
+        raise CannotConnect from exc
+    except (ApiConnectionError, ClientError, TimeoutError) as exc:
+        raise CannotConnect from exc
 
-    # Retrieve all devices for the account
-    devices_entries = await controller.get_devices()
     devices = [
         {
             "uid": device.uid,

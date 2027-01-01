@@ -343,7 +343,7 @@ class Controller:
         devices = await self.get_devices()
         cuids = [device.cuid for device in devices if device.cuid]
         topics = [MQTT_TOPIC_FORMAT.format(CUID=cuid) for cuid in cuids]
-        _LOGGER.debug("Listen updates for devices: %s", devices)
+        _LOGGER.debug("Listening for updates from %s devices", len(topics))
         try:
             await self._mqtt_subscriber.start(
                 topics=topics,

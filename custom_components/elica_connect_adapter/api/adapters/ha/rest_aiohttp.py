@@ -12,7 +12,6 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from ...interfaces import RestClientInterface  # noqa: TID252
 
 _LOGGER = logging.getLogger(__name__)
-_MAX_ERROR_BODY_LENGTH = 500
 
 
 class AioHttpRestClient(RestClientInterface):
@@ -42,13 +41,7 @@ class AioHttpRestClient(RestClientInterface):
         url = self._generate_url(path)
         async with self.session.get(url, headers=headers, timeout=self.timeout) as resp:
             if not resp.ok:
-                text = await resp.text()
-                _LOGGER.error(
-                    "HTTP %d error on GET %s: %s",
-                    resp.status,
-                    url,
-                    text[:_MAX_ERROR_BODY_LENGTH],
-                )
+                _LOGGER.error("HTTP %d error on GET request", resp.status)
             resp.raise_for_status()
             return await resp.json()
 
@@ -69,13 +62,7 @@ class AioHttpRestClient(RestClientInterface):
             timeout=self.timeout,
         ) as resp:
             if not resp.ok:
-                text = await resp.text()
-                _LOGGER.error(
-                    "HTTP %d error on POST %s: %s",
-                    resp.status,
-                    url,
-                    text[:_MAX_ERROR_BODY_LENGTH],
-                )
+                _LOGGER.error("HTTP %d error on POST request", resp.status)
             resp.raise_for_status()
             if not await resp.read():
                 return None
