@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Add a button to reset filters reported as resettable by the device.
+
 ## [0.2.8] - 2026-11-30
 
 ### Fixed

@@ -82,6 +82,7 @@ numbers, account identifiers, access tokens, passwords, or complete MQTT payload
 - **Sensors:** fan speed, light brightness, intensive timer, auto-off timer,
   grease filter efficiency, Cloud connectivity, MQTT connectivity, and MQTT
   message statistics.
+- **Buttons:** reset filters that the device reports as resettable.
 - **Switches:** intensive and automatic operation modes.
 
 ## Screenshots
