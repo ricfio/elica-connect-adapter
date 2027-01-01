@@ -4,9 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 
 - Add a button to reset filters reported as resettable by the device.
+- Provide privacy-conscious downloadable diagnostics for Home Assistant support.
+
+### Changed
+
+- Classify setup authentication and connection failures for clearer config-flow feedback.
+- Use exponential backoff for MQTT reconnection and redact sensitive REST/MQTT data from logs.
 
 ## [0.2.8] - 2026-11-30
 
