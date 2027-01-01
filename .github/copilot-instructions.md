@@ -2,6 +2,9 @@
 
 - Keep Home Assistant integration code under `custom_components/elica_connect_adapter/`.
 - Keep `custom_components/elica_connect_adapter/api/` independent from Home Assistant imports.
+- For integration comparisons, architecture decisions, or release planning,
+  consult `.local/` when present for supplemental research; follow `AGENTS.md`
+  as the canonical agent guide.
 - Preserve asynchronous I/O and coordinator-backed entity patterns.
 - Use device identifiers `(DOMAIN, device.id)` and unique IDs `elica_{device.id}_{kind}`.
 - After successful commands, refresh the coordinator before updating entity state.

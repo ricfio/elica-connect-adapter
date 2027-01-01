@@ -46,6 +46,13 @@ so it can later move to its own repository.
 - `api/`: API client, auth, domain models, interfaces, and adapters (`custom_components/elica_connect_adapter/api/`). Avoid importing Home Assistant modules from API domain/core/interface code.
 - `const.py`, `utils.py`: constants and shared utility helpers.
 
+## Local reference material
+
+- For integration comparisons, architecture decisions, or release planning,
+  inspect `.local/` when present. Treat its contents as supplemental research,
+  verify relevant claims against current sources, and do not add ignored local
+  files to commits.
+
 ## Entity conventions
 
 - Use `CoordinatorEntity` for coordinator-backed entities.
