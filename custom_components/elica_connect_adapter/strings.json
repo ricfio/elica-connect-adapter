@@ -28,6 +28,12 @@
     "button": {
       "filter_reset": {
         "name": "Reset {filter_type} filter"
+      },
+      "filter_reset_grease": {
+        "name": "Reset grease filter"
+      },
+      "filter_reset_charcoal": {
+        "name": "Reset charcoal filter"
       }
     },
     "switch": {

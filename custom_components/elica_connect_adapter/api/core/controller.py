@@ -320,6 +320,7 @@ class Controller:
 
         await self.rest.post(
             f"devices/{device.uid}/resetFilter?filterId={filter_id}",
+            json={},
             headers=headers,
         )
 

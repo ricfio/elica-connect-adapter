@@ -28,6 +28,12 @@
         "button": {
             "filter_reset": {
                 "name": "Reset filtro {filter_type}"
+            },
+            "filter_reset_grease": {
+                "name": "Reset filtro antigrasso"
+            },
+            "filter_reset_charcoal": {
+                "name": "Reset filtro ai carboni attivi"
             }
         },
         "switch": {

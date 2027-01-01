@@ -46,6 +46,7 @@ async def test_reset_filter_posts_filter_id_to_cloud():
     auth_provider.ensure_authenticated.assert_awaited_once()
     rest_client.post.assert_awaited_once_with(
         f"devices/{device.uid}/resetFilter?filterId=101",
+        json={},
         headers={"Authorization": "Bearer test-token"},
     )
 

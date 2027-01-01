@@ -54,10 +54,14 @@ class ElicaFilterResetButton(ElicaDeviceEntity, ButtonEntity):
         super().__init__(coordinator, device.uid)
         self._controller = controller
         self._filter_id = filter_id
-        self._attr_translation_key = "filter_reset"
-        self._attr_translation_placeholders = {
-            "filter_type": filter_type or "filter",
-        }
+        normalized_filter_type = (filter_type or "").lower()
+        if normalized_filter_type in {"grease", "charcoal"}:
+            self._attr_translation_key = f"filter_reset_{normalized_filter_type}"
+        else:
+            self._attr_translation_key = "filter_reset"
+            self._attr_translation_placeholders = {
+                "filter_type": filter_type or "filter",
+            }
         self._attr_unique_id = f"elica_{device.uid}_filter_reset_{filter_id}"
 
     async def async_press(self) -> None:
