@@ -82,6 +82,7 @@ async def test_mqtt_sensor_values(hass):
         name=DEVICE_NAME,
         mqtt_stats={
             "last_message_timestamp": "2023-01-01T00:00:00",
+            "last_message_payload": "mqtt-payload-sentinel",
             "total_messages": 42,
         },
     )
@@ -99,6 +100,7 @@ async def test_mqtt_sensor_values(hass):
         msg_count = hass.states.get("sensor.test_elica_hood_mqtt_messages")
         assert msg_count is not None
         assert msg_count.state == "42"
+        assert "last_payload" not in msg_count.attributes
 
         mqtt_state = hass.states.get("sensor.test_elica_hood_mqtt_connectivity")
         assert mqtt_state is not None

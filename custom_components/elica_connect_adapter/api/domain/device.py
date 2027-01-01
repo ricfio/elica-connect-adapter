@@ -392,4 +392,8 @@ class Device:
             state_changed = True
 
         if state_changed:
-            _LOGGER.debug("Device %s updated from MQTT: %s", self.uid, dataModel)
+            _LOGGER.debug(
+                "Device %s updated from MQTT with %s capabilities",
+                self.uid,
+                len(dataModel),
+            )

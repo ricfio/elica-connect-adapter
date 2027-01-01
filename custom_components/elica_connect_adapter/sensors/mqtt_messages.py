@@ -32,5 +32,4 @@ class MqttMessagesSensor(ElicaDiagnosticSensor):
         stats = self.coordinator.data.get("mqtt_stats", {})
         return {
             "last_timestamp": stats.get("last_message_timestamp"),
-            "last_payload": stats.get("last_message_payload"),
         }
