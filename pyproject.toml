@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "elica-connect-adapter"
-version = "0.3.0"
+version = "0.3.1"
 authors = [{name = "Riccardo Fiorenza"}]
 description = "Elica Connect integration for Home Assistant"
 readme = "README.md"

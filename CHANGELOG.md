@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
+### Fixed
+
+- Localize filter reset button names in Italian.
+- Send filter reset requests as JSON to avoid cloud API media-type errors.
+
 ## [0.3.0] - 2027-01-01
 
 ### Added
