@@ -77,6 +77,8 @@ class AioHttpRestClient(RestClientInterface):
                     text[:_MAX_ERROR_BODY_LENGTH],
                 )
             resp.raise_for_status()
+            if not await resp.read():
+                return None
             return await resp.json()
 
     def _generate_url(self, path: str) -> str:

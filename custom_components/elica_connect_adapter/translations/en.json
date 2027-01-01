@@ -25,6 +25,11 @@
                 "name": "Shut-off timer duration"
             }
         },
+        "button": {
+            "filter_reset": {
+                "name": "Reset {filter_type} filter"
+            }
+        },
         "switch": {
             "airmatic": {
                 "name": "Automatic extraction"

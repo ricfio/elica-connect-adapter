@@ -25,6 +25,11 @@
                 "name": "Timer spegnimento automatico"
             }
         },
+        "button": {
+            "filter_reset": {
+                "name": "Reset filtro {filter_type}"
+            }
+        },
         "switch": {
             "airmatic": {
                 "name": "Aspirazione automatica"

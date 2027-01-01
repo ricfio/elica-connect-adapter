@@ -12,6 +12,7 @@ class HoodFilter:
     status: str | None = None
     efficiency: int | None = None
     saturation_alert: bool | None = None
+    is_resettable: bool | None = None
     installation_date: str | None = None
     last_reset: str | None = None
     model: str | None = None

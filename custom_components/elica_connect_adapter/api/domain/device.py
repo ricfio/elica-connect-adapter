@@ -173,6 +173,7 @@ class Device:
                 status=f.get("status"),
                 efficiency=f.get("efficiency"),
                 saturation_alert=f.get("saturationAlert"),
+                is_resettable=f.get("isResettable"),
                 installation_date=f.get("installationDate"),
                 last_reset=f.get("lastReset"),
                 model=f.get("model"),

@@ -21,6 +21,7 @@ PLATFORMS: list[Platform] = [
     Platform.FAN,
     Platform.LIGHT,
     Platform.NUMBER,
+    Platform.BUTTON,
     Platform.SENSOR,
     Platform.SWITCH,
 ]

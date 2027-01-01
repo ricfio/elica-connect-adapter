@@ -313,6 +313,16 @@ class Controller:
         )
         return data["status"] == "accepted"
 
+    async def reset_filter(self, device: Device, filter_id: int) -> None:
+        """Mark a device filter as clean."""
+        await self.auth_provider.ensure_authenticated()
+        headers = await self.auth_provider.get_header_for_user_auth()
+
+        await self.rest.post(
+            f"devices/{device.uid}/resetFilter?filterId={filter_id}",
+            headers=headers,
+        )
+
     async def toggle_light(self, device: Device, value: bool | None = None) -> bool:
         """Toggle the light for the device."""
         if value is None:
