@@ -67,21 +67,7 @@ class ElicaConnectCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
 
             devices = await self.controller.get_devices()
-            _LOGGER.debug(
-                "Received devices from controller: %s",
-                [
-                    {
-                        "id": d.uid,
-                        "name": d.name,
-                        "dataModel": (
-                            getattr(d, "dataModel", {})
-                            if hasattr(d, "dataModel")
-                            else {}
-                        ),
-                    }
-                    for d in devices
-                ],
-            )
+            _LOGGER.debug("Received devices from controller: %s", len(devices))
 
             # Ensure mqtt_stats exists
             if "mqtt_stats" not in self.data:
